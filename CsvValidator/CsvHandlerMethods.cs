@@ -14,15 +14,30 @@ partial class Program
         return parts;
     }
 
+    static bool ColumnCountMatches(string[] values, Type classType)
+    {
+        return values.Length == classType.GetProperties().Length;
+    }
+
     static bool IsHeaderRow(string[] values, Type classType)
     {
-        var properties = classType.GetProperties();
+        var remainingProperties = classType.GetProperties()
+            .Select(p => p.Name)
+            .ToList();
 
-        if(values.Length != properties.Length)
+        foreach (var value in values)
         {
-            return false; 
+            string? match = remainingProperties.FirstOrDefault(
+                p => p.Equals(value, StringComparison.OrdinalIgnoreCase));
+
+            if (match == null)
+            {
+                return false; // this column doesn't match any *unclaimed* property
+            }
+
+            remainingProperties.Remove(match);  
         }
 
-        return values.All(value => properties.Any(x => x.Name.Equals(value, StringComparison.OrdinalIgnoreCase)));
+        return true;
     }
 }
