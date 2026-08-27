@@ -1,2 +1,2 @@
-Name,Age,SignupDate
-Alice,30,2023-01-15
+Name,SignupDate,Age
+Alice,2023-01-15,30

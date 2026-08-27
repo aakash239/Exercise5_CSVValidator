@@ -30,34 +30,13 @@ partial class Program
         if (isHeaderPresent)
         {
             var mapping = MapColumnsToProperties(firstLineValues, typeof(Person));
-            foreach(var map in mapping)
-            {
-                System.Console.WriteLine(map);
-            }
             headerValues = firstLineValues;
             Console.WriteLine("Header detected:");
-            foreach (var h in headerValues)
-            {
-                Console.WriteLine($"  {h}");
-            }
         }
         else
         {
-            Console.WriteLine("No header detected — first line is data:");
-            foreach (var v in firstLineValues)
-            {
-                Console.WriteLine($"  {v}");
-            }
-            // TODO: this row still needs to go through data validation later
+            var mapping = MapColumnsByPosition(firstLineValues.Length, typeof(Person));
         }
-
-        // Remaining lines are always data rows, regardless of header or not
-        while (lines.MoveNext())
-        {
-            Console.WriteLine($"Data row: {lines.Current}");
-            // TODO: validate this row too, once validation exists
-        }
-
         return 0;
     }
 }

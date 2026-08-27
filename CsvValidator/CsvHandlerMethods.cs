@@ -51,8 +51,22 @@ partial class Program
         {
             mapping[i] = properties.FirstOrDefault(
                 p => p.Name.Equals(headerValues[i], StringComparison.OrdinalIgnoreCase));
+            // System.Console.WriteLine(mapping[i]);
         }
 
         return mapping; // returns the mapping for the properties it correspond with wrt ordered csv values
+    }
+
+    // mapping if there is no header
+    static PropertyInfo?[] MapColumnsByPosition(int columnCount, Type classType)
+    {
+        var properties = classType.GetProperties();
+        var mapping = new PropertyInfo?[columnCount];
+
+        for (int i = 0; i < columnCount; i++)
+        {
+            mapping[i] = i < properties.Length ? properties[i] : null;
+        }
+        return mapping;
     }
 }
