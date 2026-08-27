@@ -35,8 +35,10 @@ partial class Program
         }
         else
         {
-            var mapping = MapColumnsByPosition(firstLineValues.Length, typeof(Person));
+            var mapping = MapColumnsToPosition(firstLineValues.Length, typeof(Person));
+            Console.WriteLine("Header not detected!");
         }
+
         return 0;
     }
 }

@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Reflection;
 
 namespace CsvValidator;
@@ -58,7 +59,7 @@ partial class Program
     }
 
     // mapping if there is no header
-    static PropertyInfo?[] MapColumnsByPosition(int columnCount, Type classType)
+    static PropertyInfo?[] MapColumnsToPosition(int columnCount, Type classType)
     {
         var properties = classType.GetProperties();
         var mapping = new PropertyInfo?[columnCount];
@@ -68,5 +69,20 @@ partial class Program
             mapping[i] = i < properties.Length ? properties[i] : null;
         }
         return mapping;
+    }
+
+    static bool TryConvertValue(string value, Type targetType, out object? converted)
+    {
+        try
+        {
+            var converter = TypeDescriptor.GetConverter(targetType);
+            converted = converter.ConvertFromString(value);
+            return true;
+        }
+        catch(FormatException)
+        {
+            converted = null;
+            return false;
+        }
     }
 }
