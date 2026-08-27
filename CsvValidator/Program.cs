@@ -25,19 +25,15 @@ partial class Program
 
         string firstLine = lines.Current;
         string[] firstLineValues = SplitCsvLine(firstLine);
-
-        // If the columns.Length do not match, the csv file is Invalid by default 
-        if (!ColumnCountMatches(firstLineValues, typeof(Person)))
-        {
-            Console.WriteLine($"Error: expected {typeof(Person).GetProperties().Length} columns, got {firstLineValues.Length}.");
-           
-            return 1;
-        }
-
         bool isHeaderPresent = IsHeaderRow(firstLineValues, typeof(Person));
 
         if (isHeaderPresent)
         {
+            var mapping = MapColumnsToProperties(firstLineValues, typeof(Person));
+            foreach(var map in mapping)
+            {
+                System.Console.WriteLine(map);
+            }
             headerValues = firstLineValues;
             Console.WriteLine("Header detected:");
             foreach (var h in headerValues)

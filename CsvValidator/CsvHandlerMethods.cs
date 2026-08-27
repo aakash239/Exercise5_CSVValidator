@@ -1,3 +1,5 @@
+using System.Reflection;
+
 namespace CsvValidator;
 
 partial class Program
@@ -12,11 +14,6 @@ partial class Program
         }
 
         return parts;
-    }
-
-    static bool ColumnCountMatches(string[] values, Type classType)
-    {
-        return values.Length == classType.GetProperties().Length;
     }
 
     static bool IsHeaderRow(string[] values, Type classType)
@@ -37,7 +34,25 @@ partial class Program
 
             remainingProperties.Remove(match);  
         }
+        if(remainingProperties.Count > 0)
+        {
+            return false;
+        }
 
         return true;
+    }
+
+    static PropertyInfo?[] MapColumnsToProperties(string[] headerValues, Type classType)
+    {
+        var properties = classType.GetProperties();
+        var mapping = new PropertyInfo?[headerValues.Length];
+
+        for (int i = 0; i < headerValues.Length; i++)
+        {
+            mapping[i] = properties.FirstOrDefault(
+                p => p.Name.Equals(headerValues[i], StringComparison.OrdinalIgnoreCase));
+        }
+
+        return mapping; // returns the mapping for the properties it correspond with wrt ordered csv values
     }
 }
