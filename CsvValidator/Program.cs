@@ -6,13 +6,6 @@ partial class Program
 {
     static int Main(string[] args)
     {
-        // string ErrorMessage;
-        // if (!AreConsoleArgsValid(args, out ErrorMessage))
-        // {
-        //     throw new ArgumentException($"Errro: {ErrorMessage}");
-        //     // return 1;
-        // }
-
         ValidateConsoleArgs(args);
 
         string csvPath = args[0];
