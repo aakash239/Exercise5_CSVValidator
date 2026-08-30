@@ -1,2 +1,5 @@
 Employee Name,Joining Date,Employee Age
 Alice,2023-01-15,30
+Bob,not-a-date,abc
+Charlie,2025-03-10,25
+David,invalid-date,xyz

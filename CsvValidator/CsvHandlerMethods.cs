@@ -24,72 +24,69 @@ partial class Program
         return parts;
     }
 
-    static bool IsHeaderRow(string[] values, Type classType)
-    {
-        var remainingProperties = classType.GetProperties()
-            .Select(p => p.Name)
-            .ToList();
+    static List<string> AreHeadersValid(string[] csvHeaders, Type classType)
+    {   
+        var properties = classType.GetProperties();
+        var expectedHeaders = properties
+        .Select(property =>
+            property.GetCustomAttribute<ColumnNameAttribute>()?.Name)
+        .Where(name => name != null)
+        .ToList();
+        
+        var remainingClassProperties = classType.GetProperties().ToList();
+        List<string> errors = [];
 
-        foreach (var value in values)
+        foreach (var expectedHeader in expectedHeaders)
         {
-            string? match = remainingProperties.FirstOrDefault(
-                p => p.Equals(value, StringComparison.OrdinalIgnoreCase));
+            bool exists = csvHeaders.Any(
+                header => header.Equals(
+                    expectedHeader,
+                    StringComparison.OrdinalIgnoreCase));
 
-            if (match == null)
+            if (!exists)
             {
-                return false; // this column doesn't match any *unclaimed* property
+                errors.Add($"Missing required column: {expectedHeader}");
             }
-
-            remainingProperties.Remove(match);  
         }
-        if(remainingProperties.Count > 0)
+
+        foreach (var csvHeader in csvHeaders)
         {
-            return false;
+            bool exists = expectedHeaders.Any(
+                expectedHeader => expectedHeader.Equals(
+                    csvHeader,
+                    StringComparison.OrdinalIgnoreCase));
+
+            if (!exists)
+            {
+                errors.Add($"Unknown column: {csvHeader}");
+            }
         }
 
-        return true;
+        return errors;
     }
 
-    static PropertyInfo?[] MapColumnsToProperties(string[] headerValues, Type classType)
+    static PropertyInfo[] MapColumnsToProperties(string[] csvHeaders, Type classType)
     {
         var properties = classType.GetProperties();
-        var mapping = new PropertyInfo?[headerValues.Length];
+        var mapping = new PropertyInfo[csvHeaders.Length];
 
-        for (int i = 0; i < headerValues.Length; i++)
+        for (int i = 0; i < csvHeaders.Length; i++)
         {
-            mapping[i] = properties.FirstOrDefault(
-                p => p.Name.Equals(headerValues[i], StringComparison.OrdinalIgnoreCase));
-            // System.Console.WriteLine(mapping[i]);
+            mapping[i] = properties.First(
+                property =>
+                {
+                    var attr =
+                        property.GetCustomAttribute<ColumnNameAttribute>();
+
+                    return attr != null &&
+                        attr.Name.Equals(
+                            csvHeaders[i],
+                            StringComparison.OrdinalIgnoreCase);
+                });
         }
 
-        return mapping; // returns the mapping for the properties it correspond with wrt ordered csv values
-    }
-
-    // mapping if there is no header
-    static PropertyInfo?[] MapColumnsToPosition(int columnCount, Type classType)
-    {
-        var properties = classType.GetProperties();
-        var mapping = new PropertyInfo?[columnCount];
-
-        for (int i = 0; i < columnCount; i++)
-        {
-            mapping[i] = i < properties.Length ? properties[i] : null;
-        }
         return mapping;
     }
 
-    static bool TryConvertValue(string value, Type targetType, out object? converted)
-    {
-        try
-        {
-            var converter = TypeDescriptor.GetConverter(targetType);
-            converted = converter.ConvertFromString(value);
-            return true;
-        }
-        catch(FormatException)
-        {
-            converted = null;
-            return false;
-        }
-    }
+    
 }
