@@ -4,18 +4,18 @@ partial class Program
 {
     const int ExpectedArgumentCount = 1;
     const string CsvFileExtension = "csv";
-    static void ValidateConsoleArgs(string[] args)
-    {
+    static void ValidateConsoleArgs(string[]? args)
+    {   
         ValidateArgumentCount(args, ExpectedArgumentCount);
 
-        string filePath = args[0];  // checked if args have expected count of members and then access it'
+        string filePath = args![0];  // checked if args have expected count of members and then access it'
         ValidateFileExtension(filePath, CsvFileExtension);
         ValidateFileExists(filePath);
         
     }
-    static void ValidateArgumentCount(object[] args, int expectedCount)
+    static void ValidateArgumentCount(object[]? args, int expectedCount)
     {
-        if(args.Length != expectedCount)
+        if(args == null || args.Length != expectedCount)
         {
             throw new ArgumentException("Usage: dotnet run -- <DataFile.csv>");
         }
