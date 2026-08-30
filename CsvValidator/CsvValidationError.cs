@@ -1,13 +1,7 @@
 namespace CsvValidator;
 
-public class CsvValidationError
+public class CsvValidationError(int lineNumber, string message)
 {
-    public int LineNumber { get; }
-    public string Message { get; }
-
-    public CsvValidationError(int lineNumber, string message)
-    {
-        LineNumber = lineNumber;
-        Message = message;
-    }
+    public int LineNumber { get; } = lineNumber;
+    public string Message { get; } = message;
 }

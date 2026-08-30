@@ -24,17 +24,32 @@ partial class Program
         return parts;
     }
 
-    static List<string> AreHeadersValid(string[] csvHeaders, Type classType)
+    static void ValidateHeaders(string[] csvHeaders, Type classType)
     {   
-        var properties = classType.GetProperties();
-        var expectedHeaders = properties
-        .Select(property =>
-            property.GetCustomAttribute<ColumnNameAttribute>()?.Name)
-        .Where(name => name != null)
-        .ToList();
-        
-        var remainingClassProperties = classType.GetProperties().ToList();
         List<string> errors = [];
+        var properties = classType.GetProperties();
+
+        var duplicateHeaders = csvHeaders
+            .GroupBy(h => h, StringComparer.OrdinalIgnoreCase)
+            .Where(g => g.Count() > 1)
+            .Select(g => g.Key);
+
+        foreach (var duplicateHeader in duplicateHeaders)
+        {
+            errors.Add($"Duplicate column: {duplicateHeader}");
+        }
+        
+        List<string> expectedHeaders = properties
+            .Select(property =>
+                property.GetCustomAttribute<ColumnNameAttribute>()?.Name)
+            .OfType<string>()
+            .ToList();
+
+        if(expectedHeaders.Count == 0)
+        {
+            throw new ArgumentException("Did not add headers to any property here!!!");
+        }
+
 
         foreach (var expectedHeader in expectedHeaders)
         {
@@ -51,6 +66,7 @@ partial class Program
 
         foreach (var csvHeader in csvHeaders)
         {
+
             bool exists = expectedHeaders.Any(
                 expectedHeader => expectedHeader.Equals(
                     csvHeader,
@@ -61,8 +77,17 @@ partial class Program
                 errors.Add($"Unknown column: {csvHeader}");
             }
         }
+        if(errors.Count > 0)
+        {   Console.WriteLine("Header Invalid!");
+            foreach(var error in errors)
+            {
+                Console.WriteLine(error);
+            }
 
-        return errors;
+            throw new ArgumentException("CSV and ViewModel class donot match!!");
+        }
+
+        return;
     }
 
     static PropertyInfo[] MapColumnsToProperties(string[] csvHeaders, Type classType)
@@ -88,5 +113,4 @@ partial class Program
         return mapping;
     }
 
-    
 }
