@@ -2,31 +2,32 @@ namespace CsvValidator;
 
 partial class Program
 {
-    static bool AreConsoleArgsValid(string[] args)
+    static readonly int ExpectedArgumentCount = 1;
+    static readonly string CsvFileExtension = "csv";
+    static bool AreConsoleArgsValid(string[] args, out string ErrorMessage)
     {
+        string filePath = args[0];
+        string expectedExtension = CsvFileExtension;
+
         if (args.Length != ExpectedArgumentCount)
         {
-            Console.WriteLine("Usage: dotnet run -- <DataFile.csv>");
+            ErrorMessage = "Usage: dotnet run -- <DataFile.csv>";
             return false;
         }
 
-        return IsFileValid(args[0], CsvFileExtension);
-    }
-
-    static bool IsFileValid(string filePath, string expectedExtension)
-    {
-        if (!IsExtensionValid(filePath, expectedExtension))
+        if(!IsExtensionValid(filePath, expectedExtension))
         {
-            Console.WriteLine($"Error: expected a .{expectedExtension} file but got -> {filePath}");
+            ErrorMessage = $"Error: expected a .{expectedExtension} file but got -> {filePath}";
             return false;
         }
 
         if (!File.Exists(filePath))
         {
-            Console.WriteLine($"Error: file not found -> {filePath}");
+            ErrorMessage = $"Error: file not found -> {filePath}";
             return false;
         }
 
+        ErrorMessage = "";
         return true;
     }
 

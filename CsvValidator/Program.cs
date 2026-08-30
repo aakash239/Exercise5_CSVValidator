@@ -2,14 +2,12 @@
 
 partial class Program
 {
-    static readonly int ExpectedArgumentCount = 1;
-    static readonly string CsvFileExtension = "csv";
-
     static int Main(string[] args)
     {
-        if (!AreConsoleArgsValid(args))
+        if (!AreConsoleArgsValid(args, out string ErrorMessage))
         {
-            return 1;
+            throw new ArgumentException($"Errro: {ErrorMessage}");
+            // return 1;
         }
 
         string csvPath = args[0];
