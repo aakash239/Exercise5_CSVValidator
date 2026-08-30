@@ -6,9 +6,9 @@ partial class Program
     const string CsvFileExtension = "csv";
     static void ValidateConsoleArgs(string[] args)
     {
-        string filePath = args[0];  
-
         ValidateArgumentCount(args, ExpectedArgumentCount);
+
+        string filePath = args[0];  // checked if args have expected count of members and then access it'
         ValidateFileExtension(filePath, CsvFileExtension);
         ValidateFileExists(filePath);
         
