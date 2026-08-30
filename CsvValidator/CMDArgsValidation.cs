@@ -2,38 +2,37 @@ namespace CsvValidator;
 
 partial class Program
 {
-    static readonly int ExpectedArgumentCount = 1;
-    static readonly string CsvFileExtension = "csv";
-    static bool AreConsoleArgsValid(string[] args, out string ErrorMessage)
+    const int ExpectedArgumentCount = 1;
+    const string CsvFileExtension = "csv";
+    static void ValidateConsoleArgs(string[] args)
     {
-        string filePath = args[0];
-        string expectedExtension = CsvFileExtension;
+        string filePath = args[0];  
 
-        if (args.Length != ExpectedArgumentCount)
-        {
-            ErrorMessage = "Usage: dotnet run -- <DataFile.csv>";
-            return false;
-        }
-
-        if(!IsExtensionValid(filePath, expectedExtension))
-        {
-            ErrorMessage = $"Error: expected a .{expectedExtension} file but got -> {filePath}";
-            return false;
-        }
-
-        if (!File.Exists(filePath))
-        {
-            ErrorMessage = $"Error: file not found -> {filePath}";
-            return false;
-        }
-
-        ErrorMessage = "";
-        return true;
+        ValidateArgumentCount(args, ExpectedArgumentCount);
+        ValidateFileExtension(filePath, CsvFileExtension);
+        ValidateFileExists(filePath);
+        
     }
-
-    static bool IsExtensionValid(string filePath, string expectedExtension)
+    static void ValidateArgumentCount(object[] args, int expectedCount)
+    {
+        if(args.Length != expectedCount)
+        {
+            throw new ArgumentException("Usage: dotnet run -- <DataFile.csv>");
+        }
+    }
+    static void ValidateFileExtension(string filePath, string expectedExtension)
     {
         string actualExtension = Path.GetExtension(filePath).TrimStart('.');
-        return actualExtension == expectedExtension;
+        if(!actualExtension.Equals(expectedExtension, StringComparison.OrdinalIgnoreCase))
+        {
+            throw new ArgumentException($"Error: expected a .{expectedExtension} file but got -> {filePath}");
+        }
+    }
+    static void ValidateFileExists(string filePath)
+    {
+        if (!File.Exists(filePath))
+        {
+            throw new ArgumentException($"Error: file not found -> {filePath}");
+        }
     }
 }

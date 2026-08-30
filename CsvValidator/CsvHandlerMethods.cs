@@ -5,6 +5,13 @@ namespace CsvValidator;
 
 partial class Program
 {
+    static void ValidateCsvNotEmpty<T>(IEnumerator<T> enumerator)
+    {
+        if (!enumerator.MoveNext())
+        {
+            throw new InvalidDataException("CSV file is empty.");
+        }
+    }
     static string[] SplitCsvLine(string line)
     {
         string[] parts = line.Split(',');
