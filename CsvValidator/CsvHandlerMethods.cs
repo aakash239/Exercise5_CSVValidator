@@ -1,4 +1,3 @@
-using System.ComponentModel;
 using System.Reflection;
 
 namespace CsvValidator;
@@ -100,13 +99,10 @@ partial class Program
             mapping[i] = properties.First(
                 property =>
                 {
-                    var attr =
-                        property.GetCustomAttribute<ColumnNameAttribute>();
+                    var attr = property.GetCustomAttribute<ColumnNameAttribute>();
 
                     return attr != null &&
-                        attr.Name.Equals(
-                            csvHeaders[i],
-                            StringComparison.OrdinalIgnoreCase);
+                        attr.Name.Equals(csvHeaders[i], StringComparison.OrdinalIgnoreCase);
                 });
         }
 

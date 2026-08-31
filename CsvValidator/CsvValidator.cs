@@ -20,10 +20,7 @@ partial class Program
             if (values.Length != expectedColumnCount)
             {
                 errors.Add(
-                    new CsvValidationError(
-                        lineNumber,
-                        $"Expected {expectedColumnCount} columns, " +
-                        $"but found {values.Length}."));
+                    new CsvValidationError(lineNumber, $"Expected {expectedColumnCount} columns, " + $"but found {values.Length}."));
 
                 continue;
             }
@@ -34,7 +31,7 @@ partial class Program
             for (int i = 0; i < values.Length; i++)
             {
                 PropertyInfo property = mapping[i];
-
+                
                 if (TryConvertValue(values[i], property.PropertyType, out object? converted))
                 {
                     property.SetValue(objT, converted);
